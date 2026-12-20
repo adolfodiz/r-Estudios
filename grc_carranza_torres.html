@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRC Carranza–Torres · Túnel de 4,3 m</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #08111f;
+  --panel: #101d30;
+  --panel-2: #14243a;
+  --text: #e5edf7;
+  --muted: #9fb0c5;
+  --line: #29405c;
+  --blue: #2563eb;
+  --blue-light: #60a5fa;
+  --orange: #c2410c;
+  --orange-light: #fb923c;
+  --teal: #14b8a6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #eab308;
+  --purple: #a78bfa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at top left, #13294a 0, var(--bg) 42rem);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+header, main { width: min(1500px, calc(100% - 32px)); margin: 0 auto; }
+header { padding: 34px 0 20px; }
+.eyebrow { color: var(--blue-light); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+h1 { margin: 8px 0; font-size: clamp(1.8rem, 4vw, 3.2rem); line-height: 1.1; }
+h2 { margin: 0 0 14px; font-size: 1.05rem; }
+h3 { margin: 18px 0 8px; color: var(--muted); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+p { margin: 8px 0; }
+.subtitle { max-width: 1000px; color: var(--muted); font-size: 1rem; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.badge, .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #102139cc;
+  padding: 6px 11px;
+  color: var(--muted);
+  font-size: .78rem;
+}
+.chip strong { color: var(--text); }
+.layout { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 18px; align-items: start; }
+.panel {
+  background: linear-gradient(180deg, #12223aee, var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 18px 50px #00000024;
+}
+.controls { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow: auto; }
+.controls::-webkit-scrollbar, pre::-webkit-scrollbar { width: 10px; height: 10px; }
+.controls::-webkit-scrollbar-thumb, pre::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+.slider-row { margin: 12px 0; }
+.slider-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.slider-head label { color: #cbd8e8; font-size: .82rem; }
+.slider-head output { color: var(--blue-light); font-variant-numeric: tabular-nums; font-size: .82rem; white-space: nowrap; }
+input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+.checks { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.check { color: #cbd8e8; font-size: .84rem; }
+.check input { accent-color: var(--teal); margin-right: 5px; }
+button {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--text);
+  padding: 8px 11px;
+  cursor: pointer;
+  font: inherit;
+  font-size: .8rem;
+}
+button:hover { border-color: var(--blue-light); background: #1b3152; }
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.visuals { display: grid; gap: 18px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.status { border-radius: 999px; padding: 5px 9px; background: #1e293b; color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.status.ok { color: #86efac; background: #14532d66; }
+.status.warn { color: #fde68a; background: #78350f66; }
+.status.error { color: #fecaca; background: #7f1d1d66; }
+svg { display: block; width: 100%; height: auto; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: .78rem; margin-top: 8px; }
+.legend span::before { content: ""; display: inline-block; width: 20px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+.cards-section { display: grid; gap: 18px; margin-top: 18px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.metric { border: 1px solid var(--line); border-radius: 11px; background: #0c182acc; padding: 11px; min-height: 82px; }
+.metric span { display: block; color: var(--muted); font-size: .72rem; min-height: 2.2em; }
+.metric strong { display: block; margin-top: 5px; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.metric small { color: var(--muted); font-size: .72rem; font-weight: 500; }
+.metric.blue strong { color: var(--blue-light); }
+.metric.orange strong { color: var(--orange-light); }
+.metric.teal strong { color: #5eead4; }
+.metric.red strong { color: #fca5a5; }
+table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+.notes { margin-top: 18px; color: var(--muted); font-size: .84rem; }
+.notes a { color: var(--blue-light); }
+.warning { border-left: 3px solid var(--yellow); padding-left: 12px; color: #fde68a; }
+details summary { cursor: pointer; font-weight: 700; }
+pre { max-height: 620px; overflow: auto; background: #050b14; border: 1px solid var(--line); border-radius: 10px; padding: 14px; color: #c9e4ff; font: .76rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; }
+#model-error { color: #fecaca; margin-top: 10px; }
+.footer { color: var(--muted); font-size: .76rem; padding: 22px 0 34px; text-align: center; }
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr; }
+  .controls { position: static; max-height: none; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  header, main { width: min(100% - 20px, 1500px); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel { padding: 13px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Convergencia-confinamiento · Hoek–Brown generalizado</div>
+  <h1>Curva de reacción del terreno</h1>
+  <p class="subtitle">Caso de geometría real: túnel circular de <strong>4,3 m de radio</strong> y <strong>130 m de recubrimiento sobre clave</strong>. Modelo elástico–plástico de Carranza–Torres con LDP de Vlachopoulos–Diederichs y apoyo con gunita, bulones y cerchas.</p>
+  <div class="badges">
+    <span class="badge">Carranza–Torres / Fairhurst</span>
+    <span class="badge">LDP Vlachopoulos–Diederichs (2009)</span>
+    <span class="chip">p₀ = <strong id="p0-chip">—</strong></span>
+    <span class="chip">E<sub>rm</sub> = <strong id="erm-chip">—</strong></span>
+  </div>
+</header>
+<main>
+  <div class="layout">
+    <aside class="panel controls" aria-label="Parámetros del modelo">
+      <h2>Parámetros interactivos</h2>
+      <p class="subtitle">Mueve los sliders: la GRC, el LDP, el apoyo y las tarjetas se recalculan al instante.</p>
+      <div id="sliders"></div>
+      <div class="checks" aria-label="Componentes de apoyo">
+        <label class="check"><input type="checkbox" id="use-shot" checked>Gunita</label>
+        <label class="check"><input type="checkbox" id="use-bolts" checked>Bulones</label>
+        <label class="check"><input type="checkbox" id="use-lattice" checked>Cerchas</label>
+      </div>
+      <div class="button-row">
+        <button id="estimate-e" type="button">Estimar E<sub>rm</sub> · Hoek–Diederichs</button>
+        <button id="reset" type="button">Restablecer caso base</button>
+      </div>
+      <div id="model-error" role="alert"></div>
+    </aside>
+    <section class="visuals">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>GRC · Carranza–Torres</h2>
+          <span id="model-status" class="status">Calculando</span>
+        </div>
+        <svg id="grc" viewBox="0 0 760 460" role="img" aria-label="Curva de reacción del terreno"></svg>
+        <div class="legend">
+          <span style="--c: var(--blue)">Rama elástica</span>
+          <span style="--c: var(--orange)">Rama plástica · naranja oscuro</span>
+          <span style="--c: var(--teal)">Apoyo combinado</span>
+          <span style="--c: var(--red)">Punto de equilibrio</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2>LDP · Vlachopoulos–Diederichs</h2>
+          <svg id="ldp" viewBox="0 0 520 340" role="img" aria-label="Perfil de desplazamiento longitudinal"></svg>
+        </div>
+        <div class="panel">
+          <h2>Curvas de apoyo</h2>
+          <svg id="support-chart" viewBox="0 0 520 340" role="img" aria-label="Curvas de reacción del soporte"></svg>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="cards-section">
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Tarjetas · antes de sostener</h2>
+        <div id="cards-before" class="cards"></div>
+      </div>
+      <div class="panel">
+        <h2>Tarjetas · después de sostener</h2>
+        <div id="cards-after" class="cards"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Parámetros de los componentes de apoyo</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Componente</th><th>K (MPa/m)</th><th>p<sub>lim</sub> (MPa)</th><th>u<sub>in</sub> (mm)</th><th>u<sub>ceder</sub> (mm)</th></tr></thead>
+          <tbody id="support-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section class="panel notes">
+    <details>
+      <summary>Visualización del código fuente</summary>
+      <div class="button-row">
+        <button id="show-functions" type="button">Ver funciones JS del modelo</button>
+        <button id="show-full" type="button">Ver HTML completo</button>
+        <button id="download-html" type="button">Descargar HTML autocontenido</button>
+      </div>
+      <pre><code id="code-view">Pulsa “Ver funciones JS del modelo” o “Ver HTML completo”.</code></pre>
+    </details>
+  </section>
+  <section class="panel notes">
+    <h2>Supuestos, alcance y referencias</h2>
+    <p>El radio y el recubrimiento son los datos geométricos del caso; las propiedades de la masa rocosa y del soporte son valores editables de partida. p₀ se calcula como γ·H. Se adopta túnel circular, esfuerzo inicial isótropo, masa rocosa homogénea elástico–plástica y apoyo uniforme radial.</p>
+    <p>La rama elástica y la rama plástica se calculan con la solución de Carranza–Torres para Hoek–Brown generalizado; la integración plástica se realiza por Simpson. El LDP usa u(0)/u∞ = exp(−0,15·R<sub>pl</sub>/a)/3 y la función de Vlachopoulos–Diederichs. El apoyo combinado suma rigideces y cede cuando el primer componente alcanza su capacidad.</p>
+    <p class="warning">Herramienta educativa y de sensibilidad para análisis preliminar; no es software certificado de diseño geotécnico. Validar con investigación de sitio, modelación numérica y revisión independiente.</p>
+    <p>Referencias: Carranza-Torres y Fairhurst (2000), <em>Application of the Convergence-Confinement Method</em>; Carranza-Torres (2004), <em>Elasto-plastic solution using the generalized Hoek–Brown criterion</em>; Vlachopoulos y Diederichs (2009), DOI 10.1007/s00603-009-0176-4; Hoek, Carranza-Torres y Corkum (2002); Hoek (2012), <em>Rock-support interaction analysis for tunnels in weak rock masses</em>.</p>
+  </section>
+  <div class="footer">HTML5 autocontenido · SVG · JavaScript · sin dependencias externas</div>
+</main>
+<script>
+'use strict';
+const originalHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const DEFAULTS = Object.freeze({
+  radius: 4.3,
+  cover: 130,
+  gamma: 27,
+  sigmaCi: 25,
+  mi: 10,
+  gsi: 35,
+  d: 0.3,
+  erm: 1.12,
+  nu: 0.25,
+  psi: 0,
+  install: 2,
+  useShot: true,
+  useBolts: true,
+  useLattice: true,
+  shotThickness: 20,
+  shotSigma: 30,
+  shotE: 25,
+  shotNu: 0.2,
+  boltDiameter: 25,
+  boltLength: 4,
+  boltSigma: 550,
+  boltE: 210,
+  boltSpacingX: 1.5,
+  boltSpacingL: 1.5,
+  latticeArea: 19.7,
+  latticeSigma: 355,
+  latticeE: 210,
+  latticeSpacing: 1
+});
+let state = { ...DEFAULTS };
+const SLIDERS = [
+  { key: 'radius', group: 'Geometría y esfuerzo', label: 'Radio del túnel, a', min: 2, max: 8, step: 0.1, unit: 'm', decimals: 1 },
+  { key: 'cover', group: 'Geometría y esfuerzo', label: 'Recubrimiento sobre clave, H', min: 20, max: 500, step: 5, unit: 'm', decimals: 0 },
+  { key: 'gamma', group: 'Geometría y esfuerzo', label: 'Peso unitario, γ', min: 18, max: 35, step: 0.5, unit: 'kN/m³', decimals: 1 },
+  { key: 'sigmaCi', group: 'Masa rocosa', label: 'Resistencia intacta, σci', min: 5, max: 250, step: 1, unit: 'MPa', decimals: 0 },
+  { key: 'mi', group: 'Masa rocosa', label: 'Constante de roca intacta, mi', min: 1, max: 30, step: 0.1, unit: '', decimals: 1 },
+  { key: 'gsi', group: 'Masa rocosa', label: 'Índice geomecánico, GSI', min: 0, max: 100, step: 1, unit: '', decimals: 0 },
+  { key: 'd', group: 'Masa rocosa', label: 'Factor de perturbación, D', min: 0, max: 1, step: 0.05, unit: '', decimals: 2 },
+  { key: 'erm', group: 'Masa rocosa', label: 'Módulo de masa rocosa, Erm', min: 0.1, max: 50, step: 0.05, unit: 'GPa', decimals: 2 },
+  { key: 'nu', group: 'Masa rocosa', label: 'Coeficiente de Poisson, ν', min: 0.15, max: 0.45, step: 0.005, unit: '', decimals: 3 },
+  { key: 'psi', group: 'Masa rocosa', label: 'Ángulo de dilatación, ψ', min: 0, max: 30, step: 1, unit: '°', decimals: 0 },
+  { key: 'install', group: 'Instalación del apoyo', label: 'Distancia detrás del frente, x', min: 0, max: 10, step: 0.1, unit: 'm', decimals: 1 },
+  { key: 'shotThickness', group: 'Gunita', label: 'Espesor de gunita', min: 0, max: 60, step: 1, unit: 'cm', decimals: 0 },
+  { key: 'shotSigma', group: 'Gunita', label: 'Resistencia a compresión, σcc', min: 5, max: 80, step: 1, unit: 'MPa', decimals: 0 },
+  { key: 'shotE', group: 'Gunita', label: 'Módulo de elasticidad, Ec', min: 5, max: 45, step: 1, unit: 'GPa', decimals: 0 },
+  { key: 'shotNu', group: 'Gunita', label: 'Coeficiente de Poisson, νc', min: 0.05, max: 0.45, step: 0.01, unit: '', decimals: 2 },
+  { key: 'boltDiameter', group: 'Bulones', label: 'Diámetro del bulón', min: 10, max: 40, step: 1, unit: 'mm', decimals: 0 },
+  { key: 'boltLength', group: 'Bulones', label: 'Longitud libre, Lb', min: 1, max: 8, step: 0.5, unit: 'm', decimals: 1 },
+  { key: 'boltSigma', group: 'Bulones', label: 'Resistencia a fluencia, σy', min: 100, max: 1000, step: 10, unit: 'MPa', decimals: 0 },
+  { key: 'boltE', group: 'Bulones', label: 'Módulo de elasticidad, Es', min: 100, max: 250, step: 5, unit: 'GPa', decimals: 0 },
+  { key: 'boltSpacingX', group: 'Bulones', label: 'Separación circunferencial, sc', min: 0.5, max: 4, step: 0.1, unit: 'm', decimals: 1 },
+  { key: 'boltSpacingL', group: 'Bulones', label: 'Separación longitudinal, sl', min: 0.5, max: 4, step: 0.1, unit: 'm', decimals: 1 },
+  { key: 'latticeArea', group: 'Cerchas · celosías de acero', label: 'Área de la cercha, As', min: 1, max: 100, step: 0.5, unit: 'cm²', decimals: 1 },
+  { key: 'latticeSigma', group: 'Cerchas · celosías de acero', label: 'Resistencia a fluencia, σys', min: 100, max: 600, step: 5, unit: 'MPa', decimals: 0 },
+  { key: 'latticeE', group: 'Cerchas · celosías de acero', label: 'Módulo de elasticidad, Es', min: 100, max: 250, step: 5, unit: 'GPa', decimals: 0 },
+  { key: 'latticeSpacing', group: 'Cerchas · celosías de acero', label: 'Separación de cerchas, sl', min: 0.5, max: 3, step: 0.1, unit: 'm', decimals: 1 }
+];
+const NS = 'http://www.w3.org/2000/svg';
+const COLORS = { blue: '#2563eb', blueLight: '#60a5fa', orange: '#c2410c', orangeLight: '#fb923c', teal: '#14b8a6', green: '#22c55e', red: '#ef4444', yellow: '#eab308', purple: '#a78bfa', muted: '#9fb0c5', line: '#29405c', text: '#e5edf7' };
+function formatNumber(value, decimals = 2) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—';
+  return Number(value).toFixed(decimals).replace('.', ',');
+}
+function formatTick(value) {
+  const absolute = Math.abs(value);
+  const decimals = absolute >= 100 ? 0 : absolute >= 10 ? 1 : 2;
+  return formatNumber(value, decimals);
+}
+function hbParameters(parameters) {
+  const mb = parameters.mi * Math.exp((parameters.gsi - 100) / (28 - 14 * parameters.d));
+  const s = Math.exp((parameters.gsi - 100) / (9 - 3 * parameters.d));
+  const a = 0.5 + (Math.exp(-parameters.gsi / 15) - Math.exp(-20 / 3)) / 6;
+  const sigmaCm = parameters.sigmaCi * (mb + 4 * s - a * (mb - 8 * s)) * Math.pow(mb / 4 + a, a - 1) / (2 * (1 + a) * (2 + a));
+  return { mb, s, a, sigmaCm };
+}
+function elasticPoint(parameters, pressure) {
+  return {
+    p: pressure,
+    u: (parameters.p0 - pressure) * parameters.radius * (1 + parameters.nu) / parameters.erm,
+    rp: parameters.radius
+  };
+}
+function makeGroundResponse(parameters) {
+  const hb = hbParameters(parameters);
+  const E = parameters.erm;
+  const G = E / (2 * (1 + parameters.nu));
+  const psi = parameters.psi * Math.PI / 180;
+  const K = (1 + Math.sin(psi)) / (1 - Math.sin(psi));
+  const scale = parameters.sigmaCi * Math.pow(hb.mb, hb.a / (1 - hb.a));
+  const offset = hb.s * parameters.sigmaCi / hb.mb;
+  const scaledPressure = pressure => (pressure + offset) / scale;
+  function criticalScaled(pressure) {
+    const target = scaledPressure(pressure);
+    let low = 0;
+    let high = target;
+    for (let iteration = 0; iteration < 200; iteration += 1) {
+      const middle = 0.5 * (low + high);
+      if (Math.pow(middle, hb.a) + 2 * middle - 2 * target > 0) high = middle;
+      else low = middle;
+    }
+    return 0.5 * (low + high);
+  }
+  const criticalAtP0 = criticalScaled(parameters.p0);
+  const pcr = scale * criticalAtP0 - offset;
+  function plasticRadiusRatio(pressure) {
+    return Math.exp((Math.pow(criticalAtP0, 1 - hb.a) - Math.pow(scaledPressure(pressure), 1 - hb.a)) / (1 - hb.a));
+  }
+  function plasticStresses(rho, pressure) {
+    const scaledRadius = Math.pow(Math.pow(scaledPressure(pressure), 1 - hb.a) + (1 - hb.a) * Math.log(rho), 1 / (1 - hb.a));
+    const sr = scale * scaledRadius - offset;
+    const st = sr + scale * Math.pow(scaledRadius, hb.a);
+    return { sr, st };
+  }
+  function at(pressure) {
+    if (pressure >= pcr) return elasticPoint(parameters, pressure);
+    const ratio = plasticRadiusRatio(pressure);
+    if (!Number.isFinite(ratio) || ratio < 1) return { p: pressure, u: NaN, rp: NaN };
+    const rp = parameters.radius * ratio;
+    const elasticTerm = (parameters.p0 - pcr) * rp / (2 * G);
+    function integrand(t) {
+      const rho = Math.exp(t);
+      const stresses = plasticStresses(rho, pressure);
+      const radialTerm = parameters.p0 - stresses.sr;
+      const hoopTerm = parameters.p0 - stresses.st;
+      return Math.pow(parameters.radius * rho, K + 1) * (((1 - parameters.nu) * radialTerm - parameters.nu * hoopTerm) / (2 * G) + ((1 - parameters.nu) * hoopTerm - parameters.nu * radialTerm) / (2 * G) * K);
+    }
+    const intervals = 200;
+    const x = Math.log(ratio);
+    const step = x / intervals;
+    let integral = integrand(0) + integrand(x);
+    for (let index = 1; index < intervals; index += 1) integral += (index % 2 === 1 ? 4 : 2) * integrand(index * step);
+    const u = (elasticTerm * Math.pow(rp, K) + integral * step / 3) / Math.pow(parameters.radius, K);
+    return { p: pressure, u, rp };
+  }
+  return { pcr, at, hb, sigmaCm: hb.sigmaCm };
+}
+function buildGroundCurve(ground, p0) {
+  const points = [ground.at(p0)];
+  const hasCritical = ground.pcr > 0 && ground.pcr < p0;
+  if (hasCritical) points.push(ground.at(ground.pcr));
+  const base = hasCritical ? ground.pcr : p0;
+  for (let index = 1; index <= 96; index += 1) {
+    const pressure = index === 96 ? 0 : hasCritical ? base * (1 + Math.cos(Math.PI * index / 96)) / 2 : base * (1 - index / 96);
+    points.push(ground.at(pressure));
+  }
+  return points;
+}
+function ldpNormalized(xOverRadius, plasticRatio) {
+  const faceFraction = Math.exp(-0.15 * plasticRatio) / 3;
+  if (xOverRadius < 0) return faceFraction * Math.exp(xOverRadius);
+  return 1 - (1 - faceFraction) * Math.exp(-3 * xOverRadius / (2 * plasticRatio));
+}
+function calculateLDP(ground, maximumPoint, radius, installation) {
+  const plasticRatio = maximumPoint.rp / radius;
+  const uMax = maximumPoint.u;
+  const uFace = ldpNormalized(0, plasticRatio) * uMax;
+  const uIn = ldpNormalized(installation / radius, plasticRatio) * uMax;
+  let low = 0;
+  let high = 1000;
+  for (let iteration = 0; iteration < 100; iteration += 1) {
+    const middle = 0.5 * (low + high);
+    if (ldpNormalized(middle, plasticRatio) >= 0.95) high = middle;
+    else low = middle;
+  }
+  const x95 = high * radius;
+  const xMin = -2 * radius;
+  const xMax = Math.max(4 * radius, x95, installation + 2 * radius);
+  const curve = [];
+  for (let index = 0; index < 161; index += 1) {
+    const x = xMin + (xMax - xMin) * index / 160;
+    curve.push({ x, u: ldpNormalized(x / radius, plasticRatio) * uMax });
+  }
+  return { plasticRatio, uMax, uFace, uIn, x95, xMin, xMax, curve };
+}
+function buildSupports(parameters, uIn, radius) {
+  const supports = [];
+  if (parameters.useShot) {
+    const thickness = parameters.shotThickness / 100;
+    const innerRadius = radius - thickness;
+    if (thickness > 0 && innerRadius > 0) {
+      const pMax = parameters.shotSigma / 2 * (1 - innerRadius * innerRadius / (radius * radius));
+      const k = parameters.shotE * 1000 * (radius * radius - innerRadius * innerRadius) / (2 * (1 - parameters.shotNu * parameters.shotNu) * innerRadius * radius * radius);
+      supports.push({ id: 'shot', label: 'Gunita', pMax, k, uIn, uYield: uIn + pMax / k, color: COLORS.green });
+    }
+  }
+  if (parameters.useBolts) {
+    const diameter = parameters.boltDiameter / 1000;
+    const area = Math.PI * diameter * diameter / 4;
+    const spacing = parameters.boltSpacingX * parameters.boltSpacingL;
+    const pMax = parameters.boltSigma * area / spacing;
+    const k = parameters.boltE * 1000 * area / (parameters.boltLength * spacing);
+    supports.push({ id: 'bolts', label: 'Bulones', pMax, k, uIn, uYield: uIn + pMax / k, color: COLORS.purple });
+  }
+  if (parameters.useLattice) {
+    const area = parameters.latticeArea / 10000;
+    const pMax = area * parameters.latticeSigma / (parameters.latticeSpacing * radius);
+    const k = parameters.latticeE * 1000 * area / (parameters.latticeSpacing * radius * radius);
+    supports.push({ id: 'lattice', label: 'Cerchas', pMax, k, uIn, uYield: uIn + pMax / k, color: COLORS.yellow });
+  }
+  let combined = null;
+  if (supports.length === 1) combined = { ...supports[0], id: 'combined', label: 'Apoyo combinado', color: COLORS.teal };
+  if (supports.length > 1) {
+    const k = supports.reduce((sum, support) => sum + support.k, 0);
+    const firstYield = Math.min(...supports.map(support => support.pMax / support.k));
+    combined = { id: 'combined', label: 'Apoyo combinado', pMax: k * firstYield, k, uIn, uYield: uIn + firstYield, color: COLORS.teal };
+  }
+  return { components: supports, combined };
+}
+function equilibrium(ground, support, p0) {
+  const atZero = ground.at(0);
+  if (atZero.u <= support.uIn + 1e-6 * atZero.u) return { status: 'too-late', pEq: null, uEq: null, rpEq: null, fs: null };
+  if (support.pMax < p0) {
+    const atCapacity = ground.at(support.pMax);
+    if (atCapacity.u >= support.uYield) return { status: 'yields', pEq: support.pMax, uEq: atCapacity.u, rpEq: atCapacity.rp, fs: 1 };
+  }
+  let low = 0;
+  let high = Math.min(support.pMax, p0);
+  for (let iteration = 0; iteration < 60; iteration += 1) {
+    const middle = 0.5 * (low + high);
+    const u = ground.at(middle).u;
+    const supportPressure = u <= support.uIn ? 0 : Math.min(support.k * (u - support.uIn), support.pMax);
+    if (middle - supportPressure > 0) high = middle;
+    else low = middle;
+  }
+  const pEq = 0.5 * (low + high);
+  const point = ground.at(pEq);
+  return { status: 'ok', pEq, uEq: point.u, rpEq: point.rp, fs: pEq > 0 ? support.pMax / pEq : Infinity };
+}
+function calculateModel(parameters) {
+  const p0 = parameters.gamma * parameters.cover / 1000;
+  const groundParameters = {
+    p0,
+    radius: parameters.radius,
+    erm: parameters.erm * 1000,
+    nu: parameters.nu,
+    psi: parameters.psi,
+    sigmaCi: parameters.sigmaCi,
+    mi: parameters.mi,
+    gsi: parameters.gsi,
+    d: parameters.d
+  };
+  const ground = makeGroundResponse(groundParameters);
+  const curve = buildGroundCurve(ground, p0);
+  const maximumPoint = ground.at(0);
+  if (![ground.pcr, maximumPoint.u, maximumPoint.rp, ...curve.map(point => point.u)].every(Number.isFinite)) throw new Error('Los parámetros actuales producen un resultado no finito. Ajusta GSI, σci, Erm o el esfuerzo.');
+  if (maximumPoint.u >= parameters.radius) throw new Error('La convergencia sin apoyo alcanza el radio del túnel: el modelo de pequeña deformación queda fuera de rango. Aumenta Erm o la resistencia de la masa rocosa.');
+  const ldp = calculateLDP(ground, maximumPoint, parameters.radius, parameters.install);
+  const supports = buildSupports(parameters, ldp.uIn, parameters.radius);
+  const eq = supports.combined ? equilibrium(ground, supports.combined, p0) : null;
+  return { parameters, p0, ground, curve, maximumPoint, ldp, supports, eq };
+}
+function svgElement(tag, attributes = {}, text) {
+  const node = document.createElementNS(NS, tag);
+  Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function addText(svg, x, y, text, attributes = {}) {
+  svg.appendChild(svgElement('text', { x, y, fill: COLORS.muted, 'font-size': 12, ...attributes }, text));
+}
+function niceStep(range, count) {
+  const raw = range / count;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(raw)));
+  const normalized = raw / magnitude;
+  const factor = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
+  return factor * magnitude;
+}
+function zeroTicks(maximum, count = 5) {
+  if (!Number.isFinite(maximum) || maximum <= 0) return { values: [0, 1], maximum: 1 };
+  const step = niceStep(maximum, count);
+  const values = [];
+  for (let value = 0; value <= maximum + step * 1e-9; value += step) values.push(Number(value.toFixed(10)));
+  if (values[values.length - 1] < maximum) values.push(Number((values[values.length - 1] + step).toFixed(10)));
+  return { values, maximum: values[values.length - 1] };
+}
+function rangeTicks(minimum, maximum, count = 5) {
+  const step = niceStep(maximum - minimum, count);
+  const values = [];
+  for (let value = Math.ceil(minimum / step) * step; value <= maximum + step * 1e-9; value += step) values.push(Number(value.toFixed(10)));
+  return values;
+}
+function drawGrid(svg, box, xTicks, yTicks, xScale, yScale, xLabel, yLabel) {
+  xTicks.forEach(tick => {
+    svg.appendChild(svgElement('line', { x1: xScale(tick), x2: xScale(tick), y1: box.top, y2: box.top + box.height, stroke: COLORS.line, 'stroke-width': 1, opacity: 0.55 }));
+    addText(svg, xScale(tick), box.top + box.height + 22, formatTick(tick), { 'text-anchor': 'middle' });
+  });
+  yTicks.forEach(tick => {
+    svg.appendChild(svgElement('line', { x1: box.left, x2: box.left + box.width, y1: yScale(tick), y2: yScale(tick), stroke: COLORS.line, 'stroke-width': 1, opacity: 0.55 }));
+    addText(svg, box.left - 10, yScale(tick) + 4, formatTick(tick), { 'text-anchor': 'end' });
+  });
+  svg.appendChild(svgElement('rect', { x: box.left, y: box.top, width: box.width, height: box.height, fill: 'none', stroke: COLORS.line }));
+  addText(svg, box.left + box.width / 2, box.top + box.height + 48, xLabel, { 'text-anchor': 'middle', fill: COLORS.text, 'font-size': 13 });
+  addText(svg, 18, box.top + box.height / 2, yLabel, { 'text-anchor': 'middle', fill: COLORS.text, 'font-size': 13, transform: `rotate(-90 18 ${box.top + box.height / 2})` });
+}
+function pathFromPoints(points, xScale, yScale) {
+  return points.map((point, index) => `${index === 0 ? 'M' : 'L'}${xScale(point.u).toFixed(2)},${yScale(point.p).toFixed(2)}`).join(' ');
+}
+function renderGRC(model) {
+  const svg = document.getElementById('grc');
+  svg.replaceChildren();
+  const box = { left: 72, top: 22, width: 650, height: 350 };
+  const maximumU = Math.max(model.maximumPoint.u * 1000, model.eq && model.eq.uEq ? model.eq.uEq * 1000 : 0, model.supports.combined ? model.supports.combined.uYield * 1000 : 0, 1);
+  const xTicks = zeroTicks(maximumU * 1.08, 6);
+  const yTicks = zeroTicks(model.p0 * 1.08, 5);
+  const xScale = value => box.left + value / xTicks.maximum * box.width;
+  const yScale = value => box.top + box.height - value / yTicks.maximum * box.height;
+  drawGrid(svg, box, xTicks.values, yTicks.values, xScale, yScale, 'Convergencia radial u (mm)', 'Presión interna p (MPa)');
+  const critical = model.ground.pcr;
+  const elasticPoints = model.curve.filter(point => point.p >= critical - 1e-9);
+  const plasticPoints = model.curve.filter(point => point.p <= critical + 1e-9);
+  const elasticPathPoints = elasticPoints.map(point => ({ u: point.u * 1000, p: point.p }));
+  const plasticPathPoints = plasticPoints.map(point => ({ u: point.u * 1000, p: point.p }));
+  if (elasticPoints.length > 1) svg.appendChild(svgElement('path', { d: pathFromPoints(elasticPathPoints, xScale, yScale), fill: 'none', stroke: COLORS.blue, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  if (plasticPoints.length > 1) svg.appendChild(svgElement('path', { d: pathFromPoints(plasticPathPoints, xScale, yScale), fill: 'none', stroke: COLORS.orange, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  const criticalPoint = model.ground.at(Math.max(0, Math.min(model.p0, critical)));
+  svg.appendChild(svgElement('circle', { cx: xScale(criticalPoint.u * 1000), cy: yScale(criticalPoint.p), r: 5, fill: COLORS.orangeLight, stroke: COLORS.text, 'stroke-width': 1.5 }));
+  addText(svg, xScale(criticalPoint.u * 1000) + 9, yScale(criticalPoint.p) - 9, `pcr = ${formatNumber(critical, 2)} MPa`, { fill: COLORS.orangeLight, 'font-size': 12 });
+  if (model.supports.combined) {
+    const support = model.supports.combined;
+    const supportPoints = [
+      { u: support.uIn * 1000, p: 0 },
+      { u: support.uYield * 1000, p: support.pMax },
+      { u: xTicks.maximum, p: support.pMax }
+    ];
+    svg.appendChild(svgElement('path', { d: pathFromPoints(supportPoints, xScale, yScale), fill: 'none', stroke: COLORS.teal, 'stroke-width': 2.5, 'stroke-dasharray': '8 5' }));
+    svg.appendChild(svgElement('line', { x1: xScale(support.uIn * 1000), x2: xScale(support.uIn * 1000), y1: box.top, y2: box.top + box.height, stroke: COLORS.teal, 'stroke-width': 1.2, 'stroke-dasharray': '3 5', opacity: 0.8 }));
+  }
+  if (model.eq && model.eq.uEq !== null) {
+    svg.appendChild(svgElement('circle', { cx: xScale(model.eq.uEq * 1000), cy: yScale(model.eq.pEq), r: 7, fill: COLORS.red, stroke: '#fff', 'stroke-width': 2 }));
+    addText(svg, xScale(model.eq.uEq * 1000) + 10, yScale(model.eq.pEq) + 20, `Equilibrio · FS ${formatNumber(model.eq.fs, 2)}`, { fill: '#fca5a5', 'font-size': 12, 'font-weight': 700 });
+  }
+  svg.appendChild(svgElement('title', {}, 'GRC elástica azul y plástica naranja oscuro con apoyo combinado'));
+}
+function renderLDP(model) {
+  const svg = document.getElementById('ldp');
+  svg.replaceChildren();
+  const box = { left: 58, top: 20, width: 435, height: 245 };
+  const xTicks = rangeTicks(model.ldp.xMin, model.ldp.xMax, 5);
+  const yTicks = zeroTicks(model.ldp.uMax * 1000 * 1.08, 4);
+  const xScale = value => box.left + (value - model.ldp.xMin) / (model.ldp.xMax - model.ldp.xMin) * box.width;
+  const yScale = value => box.top + box.height - value / yTicks.maximum * box.height;
+  drawGrid(svg, box, xTicks, yTicks.values, xScale, yScale, 'Distancia al frente x (m)', 'u (mm)');
+  svg.appendChild(svgElement('line', { x1: xScale(0), x2: xScale(0), y1: box.top, y2: box.top + box.height, stroke: COLORS.muted, 'stroke-width': 1.2, 'stroke-dasharray': '4 4' }));
+  addText(svg, xScale(0) + 5, box.top + 14, 'frente', { 'font-size': 11 });
+  const points = model.ldp.curve.map(point => ({ u: point.x, p: point.u * 1000 }));
+  const path = points.map((point, index) => `${index === 0 ? 'M' : 'L'}${xScale(point.u).toFixed(2)},${yScale(point.p).toFixed(2)}`).join(' ');
+  svg.appendChild(svgElement('path', { d: path, fill: 'none', stroke: COLORS.blueLight, 'stroke-width': 3 }));
+  svg.appendChild(svgElement('circle', { cx: xScale(model.parameters.install), cy: yScale(model.ldp.uIn * 1000), r: 6, fill: COLORS.teal, stroke: '#fff', 'stroke-width': 1.5 }));
+  addText(svg, xScale(model.parameters.install) + 8, yScale(model.ldp.uIn * 1000) - 9, `instalación · ${formatNumber(model.ldp.uIn * 1000, 1)} mm`, { fill: '#5eead4', 'font-size': 11 });
+  svg.appendChild(svgElement('title', {}, 'LDP de Vlachopoulos y Diederichs'));
+}
+function renderSupportChart(model) {
+  const svg = document.getElementById('support-chart');
+  svg.replaceChildren();
+  const box = { left: 58, top: 20, width: 435, height: 245 };
+  const supports = [...model.supports.components, ...(model.supports.combined ? [model.supports.combined] : [])];
+  if (!supports.length) {
+    addText(svg, box.left + box.width / 2, box.top + box.height / 2, 'Activa gunita, bulones o cerchas', { 'text-anchor': 'middle', fill: COLORS.muted });
+    return;
+  }
+  const maximumU = Math.max(...supports.map(support => support.uYield * 1000), model.eq && model.eq.uEq ? model.eq.uEq * 1000 : 0, 1);
+  const maximumP = Math.max(...supports.map(support => support.pMax), 0.1);
+  const xTicks = zeroTicks(maximumU * 1.08, 5);
+  const yTicks = zeroTicks(maximumP * 1.08, 4);
+  const xScale = value => box.left + value / xTicks.maximum * box.width;
+  const yScale = value => box.top + box.height - value / yTicks.maximum * box.height;
+  drawGrid(svg, box, xTicks.values, yTicks.values, xScale, yScale, 'Convergencia u (mm)', 'Presión p (MPa)');
+  supports.forEach(support => {
+    const points = [
+      { u: support.uIn * 1000, p: 0 },
+      { u: support.uYield * 1000, p: support.pMax },
+      { u: xTicks.maximum, p: support.pMax }
+    ];
+    svg.appendChild(svgElement('path', { d: pathFromPoints(points, xScale, yScale), fill: 'none', stroke: support.color, 'stroke-width': support.id === 'combined' ? 3 : 2, 'stroke-dasharray': support.id === 'combined' ? '8 4' : support.id === 'bolts' ? '3 4' : 'none' }));
+    addText(svg, xScale(support.uYield * 1000) + 5, yScale(support.pMax) - 6 - supports.indexOf(support) * 13, support.label, { fill: support.color, 'font-size': 11 });
+  });
+  svg.appendChild(svgElement('title', {}, 'Curvas elástico-plásticas de gunita, bulones, cerchas y apoyo combinado'));
+}
+function metricCard(label, value, unit = '', tone = '') {
+  return `<div class="metric ${tone}"><span>${label}</span><strong>${value}${unit ? ` <small>${unit}</small>` : ''}</strong></div>`;
+}
+function renderCards(model) {
+  const criticalPoint = model.ground.at(Math.max(0, Math.min(model.p0, model.ground.pcr)));
+  const before = [
+    metricCard('Esfuerzo in situ, p₀', formatNumber(model.p0, 2), 'MPa', 'blue'),
+    metricCard('Presión crítica, pcr', formatNumber(model.ground.pcr, 3), 'MPa', 'blue'),
+    metricCard('Convergencia crítica, ucr', formatNumber(criticalPoint.u * 1000, 2), 'mm', 'blue'),
+    metricCard('Convergencia máxima, umax', formatNumber(model.maximumPoint.u * 1000, 2), 'mm', 'orange'),
+    metricCard('Deformación máxima, umax/a', formatNumber(model.maximumPoint.u / model.parameters.radius * 100, 2), '%', 'orange'),
+    metricCard('Radio plástico máximo, Rp', formatNumber(model.maximumPoint.rp, 3), 'm', 'orange'),
+    metricCard('Relación Rp/a', formatNumber(model.ldp.plasticRatio, 3), '', 'orange'),
+    metricCard('Convergencia en el frente, u(0)', formatNumber(model.ldp.uFace * 1000, 2), 'mm'),
+    metricCard('Convergencia al instalar, uin', formatNumber(model.ldp.uIn * 1000, 2), 'mm')
+  ];
+  document.getElementById('cards-before').innerHTML = before.join('');
+  const eq = model.eq;
+  const combined = model.supports.combined;
+  const after = [
+    metricCard('Presión de equilibrio, peq', eq && eq.pEq !== null ? formatNumber(eq.pEq, 3) : '—', eq && eq.pEq !== null ? 'MPa' : '', 'teal'),
+    metricCard('Convergencia de equilibrio, ueq', eq && eq.uEq !== null ? formatNumber(eq.uEq * 1000, 2) : '—', eq && eq.uEq !== null ? 'mm' : '', 'teal'),
+    metricCard('Radio plástico en equilibrio', eq && eq.rpEq !== null ? formatNumber(eq.rpEq, 3) : '—', eq && eq.rpEq !== null ? 'm' : '', 'teal'),
+    metricCard('Rigidez total del apoyo, K', combined ? formatNumber(combined.k, 1) : '—', combined ? 'MPa/m' : '', 'teal'),
+    metricCard('Capacidad total, plim', combined ? formatNumber(combined.pMax, 3) : '—', combined ? 'MPa' : '', 'teal'),
+    metricCard('Factor de seguridad, FS', eq && eq.fs !== null ? formatNumber(eq.fs, 2) : '—', '', eq && eq.status === 'ok' ? 'teal' : 'red'),
+    metricCard('Convergencia posterior a instalación', eq && eq.uEq !== null ? formatNumber((eq.uEq - model.ldp.uIn) * 1000, 2) : '—', eq && eq.uEq !== null ? 'mm' : '', 'teal'),
+    metricCard('Estado del equilibrio', eq ? ({ ok: 'Estable', yields: 'Cede el apoyo', 'too-late': 'Instalación tardía' }[eq.status]) : 'Sin apoyo', '', eq && eq.status === 'ok' ? 'teal' : 'red'),
+    metricCard('Distancia de instalación, x', formatNumber(model.parameters.install, 1), 'm')
+  ];
+  document.getElementById('cards-after').innerHTML = after.join('');
+  const rows = [...model.supports.components, ...(combined ? [combined] : [])].map(support => `<tr><td>${support.label}</td><td>${formatNumber(support.k, 1)}</td><td>${formatNumber(support.pMax, 3)}</td><td>${formatNumber(support.uIn * 1000, 2)}</td><td>${formatNumber(support.uYield * 1000, 2)}</td></tr>`);
+  document.getElementById('support-table').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="5">Sin componentes de apoyo activos</td></tr>';
+}
+function renderStatus(model) {
+  const status = document.getElementById('model-status');
+  status.className = 'status';
+  if (!model.eq) {
+    status.textContent = 'Sin apoyo';
+    return;
+  }
+  if (model.eq.status === 'ok') {
+    status.textContent = `Equilibrio · FS ${formatNumber(model.eq.fs, 2)}`;
+    status.classList.add('ok');
+  } else if (model.eq.status === 'yields') {
+    status.textContent = 'El apoyo cede antes del equilibrio';
+    status.classList.add('error');
+  } else {
+    status.textContent = 'Instalación después de umax';
+    status.classList.add('warn');
+  }
+  if (model.maximumPoint.u / model.parameters.radius > 0.1) {
+    status.textContent += ' · deformación grande';
+    status.classList.add('warn');
+  }
+}
+function update() {
+  try {
+    const model = calculateModel(state);
+    document.getElementById('model-error').textContent = '';
+    document.getElementById('p0-chip').textContent = `${formatNumber(model.p0, 2)} MPa`;
+    document.getElementById('erm-chip').textContent = `${formatNumber(state.erm, 2)} GPa`;
+    renderGRC(model);
+    renderLDP(model);
+    renderSupportChart(model);
+    renderCards(model);
+    renderStatus(model);
+  } catch (error) {
+    document.getElementById('model-error').textContent = error.message;
+    const status = document.getElementById('model-status');
+    status.textContent = 'Parámetros no válidos';
+    status.className = 'status error';
+  }
+}
+function renderControls() {
+  const container = document.getElementById('sliders');
+  container.replaceChildren();
+  let group = '';
+  SLIDERS.forEach(definition => {
+    if (definition.group !== group) {
+      group = definition.group;
+      const heading = document.createElement('h3');
+      heading.textContent = group;
+      container.appendChild(heading);
+    }
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    const head = document.createElement('div');
+    head.className = 'slider-head';
+    const label = document.createElement('label');
+    label.htmlFor = `slider-${definition.key}`;
+    label.textContent = definition.label;
+    const output = document.createElement('output');
+    output.id = `value-${definition.key}`;
+    output.textContent = `${formatNumber(state[definition.key], definition.decimals)} ${definition.unit}`;
+    head.append(label, output);
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.id = `slider-${definition.key}`;
+    input.min = definition.min;
+    input.max = definition.max;
+    input.step = definition.step;
+    input.value = state[definition.key];
+    input.addEventListener('input', () => {
+      state[definition.key] = Number(input.value);
+      output.textContent = `${formatNumber(state[definition.key], definition.decimals)} ${definition.unit}`;
+      update();
+    });
+    row.append(head, input);
+    container.appendChild(row);
+  });
+}
+function syncCheckboxes() {
+  document.getElementById('use-shot').checked = state.useShot;
+  document.getElementById('use-bolts').checked = state.useBolts;
+  document.getElementById('use-lattice').checked = state.useLattice;
+}
+document.getElementById('use-shot').addEventListener('change', event => { state.useShot = event.target.checked; update(); });
+document.getElementById('use-bolts').addEventListener('change', event => { state.useBolts = event.target.checked; update(); });
+document.getElementById('use-lattice').addEventListener('change', event => { state.useLattice = event.target.checked; update(); });
+document.getElementById('estimate-e').addEventListener('click', () => {
+  const ermMPa = 100000 * (1 - state.d / 2) / (1 + Math.exp((75 + 25 * state.d - state.gsi) / 11));
+  state.erm = ermMPa / 1000;
+  renderControls();
+  update();
+});
+document.getElementById('reset').addEventListener('click', () => {
+  state = { ...DEFAULTS };
+  renderControls();
+  syncCheckboxes();
+  update();
+});
+document.getElementById('show-functions').addEventListener('click', () => {
+  const functions = [hbParameters, makeGroundResponse, buildGroundCurve, ldpNormalized, calculateLDP, buildSupports, equilibrium, calculateModel];
+  document.getElementById('code-view').textContent = functions.map(fn => fn.toString()).join('\n\n');
+});
+document.getElementById('show-full').addEventListener('click', () => {
+  document.getElementById('code-view').textContent = originalHTML;
+});
+document.getElementById('download-html').addEventListener('click', () => {
+  const blob = new Blob([originalHTML], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'grc_carranza_torres.html';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+renderControls();
+syncCheckboxes();
+update();
+</script>
+</body>
+</html>
