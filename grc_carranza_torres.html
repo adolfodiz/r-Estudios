@@ -538,8 +538,10 @@ function renderGRC(model) {
   const critical = model.ground.pcr;
   const elasticPoints = model.curve.filter(point => point.p >= critical - 1e-9);
   const plasticPoints = model.curve.filter(point => point.p <= critical + 1e-9);
-  if (elasticPoints.length > 1) svg.appendChild(svgElement('path', { d: pathFromPoints(elasticPoints, xScale, yScale), fill: 'none', stroke: COLORS.blue, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-  if (plasticPoints.length > 1) svg.appendChild(svgElement('path', { d: pathFromPoints(plasticPoints, xScale, yScale), fill: 'none', stroke: COLORS.orange, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  const elasticPathPoints = elasticPoints.map(point => ({ u: point.u * 1000, p: point.p }));
+  const plasticPathPoints = plasticPoints.map(point => ({ u: point.u * 1000, p: point.p }));
+  if (elasticPoints.length > 1) svg.appendChild(svgElement('path', { d: pathFromPoints(elasticPathPoints, xScale, yScale), fill: 'none', stroke: COLORS.blue, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  if (plasticPoints.length > 1) svg.appendChild(svgElement('path', { d: pathFromPoints(plasticPathPoints, xScale, yScale), fill: 'none', stroke: COLORS.orange, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   const criticalPoint = model.ground.at(Math.max(0, Math.min(model.p0, critical)));
   svg.appendChild(svgElement('circle', { cx: xScale(criticalPoint.u * 1000), cy: yScale(criticalPoint.p), r: 5, fill: COLORS.orangeLight, stroke: COLORS.text, 'stroke-width': 1.5 }));
   addText(svg, xScale(criticalPoint.u * 1000) + 9, yScale(criticalPoint.p) - 9, `pcr = ${formatNumber(critical, 2)} MPa`, { fill: COLORS.orangeLight, 'font-size': 12 });
